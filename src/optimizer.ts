@@ -34,7 +34,7 @@ export async function optimize(prompt: string, config: Config): Promise<string |
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://github.com/prompt-op/prompt-op",
+        "HTTP-Referer": "https://github.com/PTB-0/prompt-op",
         "X-Title": "prompt-op",
       },
       body: JSON.stringify({

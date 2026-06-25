@@ -29,6 +29,10 @@ async function main(): Promise<void> {
   const config = loadConfig();
 
   if (printMode) {
+    if (prompt.length < MIN_PROMPT_LENGTH) {
+      process.stdout.write(prompt + "\n");
+      return;
+    }
     const stopSpinner = startSpinner();
     const optimized = await optimize(prompt, config);
     stopSpinner();
@@ -77,7 +81,11 @@ function runClaude(text: string): void {
     stdio: "inherit",
     shell: process.platform === "win32",
   });
-  process.exit(result.status ?? 0);
+  if (result.error) {
+    showError(`Failed to run claude: ${result.error.message}`);
+    process.exit(1);
+  }
+  process.exit(result.status ?? 1);
 }
 
 function openInEditor(content: string): string {

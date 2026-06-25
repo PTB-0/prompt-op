@@ -29,6 +29,11 @@ export function askChoice(): Promise<Choice> {
       resolve("accept");
     }, TIMEOUT_MS);
 
+    rl.once("close", () => {
+      clearTimeout(timer);
+      resolve("accept");
+    });
+
     rl.once("line", (line) => {
       clearTimeout(timer);
       rl.close();
