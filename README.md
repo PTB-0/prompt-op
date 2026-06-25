@@ -1,3 +1,6 @@
+#WARN
+THIS PROJECT IS FULLY CODED WITH AI BUT YES I CHECKED AND TESTED THE CODE.
+
 # prompt-op
 
 Optimize your Claude Code prompts with a free LLM before sending them.
