@@ -76,10 +76,22 @@ async function main(): Promise<void> {
   }
 }
 
+const isWindows = process.platform === "win32";
+
+// On Windows, spawnSync with shell:true joins [file, ...args] with plain spaces
+// instead of quoting each argument, so cmd.exe re-splits any arg containing
+// spaces into multiple argv entries. Quote it ourselves (MS C-runtime rules)
+// so it survives as a single argument.
+function quoteForWindowsShell(arg: string): string {
+  const escaped = arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1");
+  return `"${escaped}"`;
+}
+
 function runClaude(text: string): void {
-  const result = spawnSync("claude", [text], {
+  const args = isWindows ? [quoteForWindowsShell(text)] : [text];
+  const result = spawnSync("claude", args, {
     stdio: "inherit",
-    shell: process.platform === "win32",
+    shell: isWindows,
   });
   if (result.error) {
     showError(`Failed to run claude: ${result.error.message}`);
@@ -94,9 +106,10 @@ function openInEditor(content: string): string {
 
   const editor =
     process.env.EDITOR ??
-    (process.platform === "win32" ? "notepad" : "vi");
+    (isWindows ? "notepad" : "vi");
 
-  spawnSync(editor, [tmpFile], { stdio: "inherit", shell: process.platform === "win32" });
+  const editorArgs = isWindows ? [quoteForWindowsShell(tmpFile)] : [tmpFile];
+  spawnSync(editor, editorArgs, { stdio: "inherit", shell: isWindows });
 
   const edited = fs.readFileSync(tmpFile, "utf8").trim();
   fs.unlinkSync(tmpFile);
