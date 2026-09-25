@@ -1,3 +1,4 @@
+import { chatCompletion } from "openrouter-chat-client";
 import type { Config } from "./config.js";
 
 const SYSTEM_PROMPT = `You are a prompt engineer specializing in Claude Code, a terminal AI coding assistant.
@@ -18,43 +19,19 @@ REWRITING RULES:
 - Add relevant constraints: don't break X, preserve Y, keep it minimal.
 - If the prompt is already specific and detailed, return it unchanged word for word.`;
 
-interface OpenRouterResponse {
-  choices: Array<{
-    message: { content: string };
-  }>;
-}
+const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 export async function optimize(prompt: string, config: Config): Promise<string | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.timeout);
-
-  try {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${config.apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://github.com/PTB-0/prompt-op",
-        "X-Title": "prompt-op",
-      },
-      body: JSON.stringify({
-        model: config.model,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: prompt },
-        ],
-        max_tokens: 1024,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) return null;
-
-    const data = (await response.json()) as OpenRouterResponse;
-    return data.choices[0]?.message?.content?.trim() ?? null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+  return chatCompletion({
+    baseUrl: OPENROUTER_BASE_URL,
+    apiKey: config.apiKey,
+    model: config.model,
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: prompt },
+    ],
+    timeoutMs: config.timeout,
+    appReferer: "https://github.com/PTB-0/prompt-op",
+    appTitle: "prompt-op",
+  });
 }
